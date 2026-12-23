@@ -1,31 +1,22 @@
 package com.project.util;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.Statement;
+import java.sql.SQLException;
 
 public class DB {
     private static final String URL = "jdbc:mysql://localhost:3306/room_alloc";
-    private static final String USER = "root";
-    private static final String PASS = "123456";
 
     public static Connection getConnection() {
-
-
-
+        String user = System.getenv("DB_USERNAME");
+        String password = System.getenv("DB_PASSWORD");
+        if (user == null || password == null) {
+            throw new IllegalStateException("Set DB_USERNAME and DB_PASSWORD before starting.");
+        }
         try {
-
-            // Step 1: connect without DB to create it if missing
-//            Connection c = DriverManager.getConnection(URL, USER, PASS);
-//            Statement s = c.createStatement();
-//            s.executeUpdate("CREATE DATABASE IF NOT EXISTS " + DB);
-//            s.close();
-//            c.close();
-
-            return DriverManager.getConnection(URL, USER, PASS);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            return DriverManager.getConnection(URL, user, password);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not connect to room_alloc", e);
         }
     }
 }
-
-
